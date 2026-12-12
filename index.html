@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>M. de Chabert-Ostland, cybersécurité</title>
+  <meta name="description" content="Portfolio de M. de Chabert-Ostland, étudiant en 1re année de bachelor cybersécurité à Guardia Paris, à la recherche d’un stage : réseaux segmentés, pare-feu, DevSecOps.">
+  <script>if (matchMedia("(prefers-reduced-motion: reduce)").matches && localStorage.getItem("motion") !== "on") document.documentElement.classList.add("static");</script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,300..800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="bar">
+    <a href="index.html" class="bar-name">M. de Chabert-Ostland</a>
+    <nav aria-label="Navigation">
+      <a href="projets.html">Projets</a>
+      <a href="#competences">Compétences</a>
+      <a href="#contact">Contact</a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="intro" aria-label="Présentation">
+      <div class="intro-head">
+        <h1 class="name">M. de Chabert-Ostland</h1>
+        <p class="role">Étudiant en première année de bachelor cybersécurité à Guardia Paris, à la recherche d’un stage.</p>
+      </div>
+      <div class="scene" role="img" aria-label="Maquette 3D du réseau GUARDIA-NET : pare-feu pfSense, commutateurs, serveurs et postes reliés par VLAN, puis pipeline de sécurité du code"></div>
+      <div class="claims">
+        <p class="claim" style="--c: var(--blue)">Je monte des réseaux segmentés&nbsp;: un VLAN par usage, rien ne circule par hasard.</p>
+        <p class="claim" style="--c: var(--red)">Chaque flux passe par le pare-feu. Ce qui n’est pas nécessaire est refusé, et la trace est gardée.</p>
+        <p class="claim" style="--c: var(--green)">J’automatise la sécurité du code&nbsp;: secrets, dépendances et conteneurs vérifiés à chaque commit.</p>
+      </div>
+      <p class="hint" aria-hidden="true">Faites défiler</p>
+    </section>
+
+    <section class="resume" aria-labelledby="resume-title">
+      <h2 id="resume-title">Projets</h2>
+      <p class="lead">Cinq projets de groupe menés à Guardia entre octobre et décembre 2026, du câblage au code.</p>
+      <ol class="resume-list" id="resume-list"></ol>
+      <a class="cta" href="projets.html">Voir les projets en détail</a>
+    </section>
+
+    <section id="competences" class="skills" aria-labelledby="skills-title">
+      <h2 id="skills-title">Compétences</h2>
+      <p class="lead">Ce que j’ai pratiqué en projet, et où.</p>
+      <div class="skills-grid" id="skills-grid"></div>
+    </section>
+
+    <section id="contact" class="contact" aria-labelledby="contact-title">
+      <div class="contact-main">
+        <h2 id="contact-title">La suite chez vous&nbsp;?</h2>
+        <p class="contact-lead">Je suis en première année de bachelor cybersécurité à Guardia Paris et je cherche un stage. Je veux mettre en pratique, dans une vraie équipe, ce que j’ai construit en projet&nbsp;: segmenter, filtrer, superviser, sécuriser le code.</p>
+        <div class="contact-actions">
+          <a class="btn btn-main" href="mailto:matthieudechabertostland@gmail.com">Écrire un e-mail</a>
+          <a class="btn" href="https://www.linkedin.com/in/matthieu-de-chabert-ostland">Voir mon profil LinkedIn</a>
+        </div>
+        <p class="contact-mail">matthieudechabertostland@gmail.com</p>
+      </div>
+      <div class="contact-side">
+        <h3>Domaines de stage recherchés</h3>
+        <ul class="domains">
+          <li style="--c: var(--blue)"><strong>Sécurité réseau</strong><span>Segmentation, pare-feu, filtrage des flux, DMZ.</span></li>
+          <li style="--c: var(--yellow)"><strong>Administration systèmes</strong><span>Active Directory, GPO, serveurs Windows et Linux.</span></li>
+          <li style="--c: var(--grey)"><strong>Supervision et SOC</strong><span>Centralisation des journaux, détection, Zabbix.</span></li>
+          <li style="--c: var(--red)"><strong>DevSecOps</strong><span>Contrôles de sécurité dans la CI/CD, secrets, dépendances.</span></li>
+          <li style="--c: var(--green)"><strong>Développement sécurisé</strong><span>Applications web et API qui résistent à l’OWASP Top 10.</span></li>
+        </ul>
+      </div>
+    </section>
+  </main>
+
+  <script src="vendor/gsap.min.js"></script>
+  <script src="vendor/ScrollTrigger.min.js"></script>
+  <script src="vendor/three.min.js"></script>
+  <script src="data.js"></script>
+  <script src="site.js"></script>
+  <script src="home.js"></script>
+</body>
+</html>
