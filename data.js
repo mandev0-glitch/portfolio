@@ -3,7 +3,7 @@ const PROJECTS = [
   {
     id: "guardia-lab", color: "var(--blue)", domain: "Réseau",
     title: "GUARDIA-LAB", subtitle: "Bloc 1, Cisco Packet Tracer",
-    dates: "12 au 19 octobre 2026", datetime: "2026-10-12",
+    dates: "12 au 19 octobre 2026", datetime: "2026-10-12", duration: "5 jours",
     pitch: "Concevoir, segmenter et sécuriser le réseau d’une entreprise dans Cisco Packet Tracer.",
     tags: ["Packet Tracer", "Cisco IOS", "Wireshark"],
     facts: [["7", "VLAN"], ["5", "jours"], ["4", "étudiants"]],
@@ -38,7 +38,7 @@ const PROJECTS = [
   {
     id: "guardia-lab-v", color: "var(--yellow)", domain: "Infrastructure virtualisée",
     title: "GUARDIA-LAB virtualisé", subtitle: "Bloc 2, VMware Workstation",
-    dates: "20 au 30 octobre 2026", datetime: "2026-10-20",
+    dates: "20 au 30 octobre 2026", datetime: "2026-10-20", duration: "49 h",
     pitch: "Migrer GUARDIA-LAB vers une infrastructure entièrement virtualisée : pfSense, Open vSwitch, Active Directory.",
     tags: ["VMware", "pfSense", "Open vSwitch", "Windows Server 2025", "Windows 11", "Ubuntu Server"],
     facts: [["12", "règles pfSense"], ["3", "GPO"], ["49 h", "de projet"]],
@@ -77,7 +77,7 @@ const PROJECTS = [
   {
     id: "guardia-net", color: "var(--yellow)", domain: "Réseau et supervision",
     title: "GUARDIA-NET", subtitle: "GNS3, pfSense et Zabbix",
-    dates: "2 au 13 novembre 2026", datetime: "2026-11-02",
+    dates: "2 au 13 novembre 2026", datetime: "2026-11-02", duration: "56 h",
     pitch: "Reconstruire un SI segmenté, filtré et supervisé sous GNS3, avec pfSense au centre.",
     tags: ["GNS3", "pfSense", "Cisco", "VMware", "Windows Server 2025", "Rsyslog", "Zabbix"],
     facts: [["13", "règles de filtrage"], ["11", "tests de sécurité"], ["56 h", "de projet"]],
@@ -119,7 +119,7 @@ const PROJECTS = [
   {
     id: "atelier-rdv", color: "var(--red)", domain: "DevSecOps",
     title: "AtelierRDV", subtitle: "Pipeline CI/CD sécurisé",
-    dates: "16 au 23 novembre 2026", datetime: "2026-11-16",
+    dates: "16 au 23 novembre 2026", datetime: "2026-11-16", duration: "6 jours",
     pitch: "Un pipeline CI/CD qui bloque les secrets, analyse le code et contrôle ce qui est publié.",
     tags: ["CI/CD", "Git", "gitleaks", "SAST", "SBOM", "Docker"],
     facts: [["21", "commits"], ["4", "TP validés"], ["1", "pentest subi"]],
@@ -153,7 +153,7 @@ const PROJECTS = [
   {
     id: "atelier-ardoise", color: "var(--green)", domain: "Développement web sécurisé",
     title: "Atelier Ardoise", subtitle: "PHP, MySQL et API Java",
-    dates: "23 novembre au 11 décembre 2026", datetime: "2026-11-23",
+    dates: "23 novembre au 11 décembre 2026", datetime: "2026-11-23", duration: "3 semaines",
     pitch: "Un outil d’inventaire et de veille de vulnérabilités en PHP et MySQL, puis son API REST en Java.",
     tags: ["PHP", "MySQL", "PDO", "Java", "JDBC", "API REST", "HTML", "CSS"],
     facts: [["15/16", "étapes validées"], ["17", "commits, 42 % du groupe"], ["3", "semaines"]],

@@ -101,6 +101,12 @@ const MODELS = (() => {
       render();
     }).observe(host);
 
+    onDrag(host, (dx, dy) => {
+      view.spin += dx * 0.012;
+      view.tilt = gsap.utils.clamp(-0.5, 0.5, view.tilt + dy * 0.006);
+      if (!animated) render(); // sinon le ticker redessine
+    });
+
     if (animated) {
       let visible = false;
       new IntersectionObserver(([e]) => { visible = e.isIntersecting; }).observe(host);

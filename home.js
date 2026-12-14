@@ -1,22 +1,34 @@
-// ---------- Résumé des projets et compétences ----------
-const byId = Object.fromEntries(PROJECTS.map((p) => [p.id, p]));
-
-document.getElementById("resume-list").innerHTML = PROJECTS.map((p) => `
+// ---------- Résumé des projets ----------
+// Une case par projet : maquette 3D, nom, temps passé
+const resume = document.getElementById("resume-list");
+resume.innerHTML = PROJECTS.map((p) => `
   <li style="--c:${p.color}">
     <a href="projets.html#${p.id}">
-      <time datetime="${p.datetime}">${p.dates}</time>
+      <div class="tile-model" aria-hidden="true"></div>
       <strong>${p.title}</strong>
-      <span>${p.pitch}</span>
+      <span>${p.duration} de projet</span>
     </a>
   </li>`).join("");
+resume.querySelectorAll(".tile-model").forEach((el, i) => MODELS(el, PROJECTS[i].id, ANIMATED));
 
-document.getElementById("skills-grid").innerHTML = SKILLS.map((s) => `
-  <article class="skill">
-    <h3>${s.title}</h3>
-    <ul>${s.items.map((i) => `<li>${i}</li>`).join("")}</ul>
-    <p class="used">Pratiqué dans ${s.projects.map((id) =>
-      `<a href="projets.html#${id}" style="--c:${byId[id].color}">${byId[id].title}</a>`).join(", ")}</p>
-  </article>`).join("");
+// ---------- Schéma du pipeline DevSecOps (HTML, animé au défilement) ----------
+// Un commit avance d'étape en étape ; chaque contrôle passe au vert quand il le franchit.
+function pipelineTimeline() {
+  const steps = gsap.utils.toArray(".pipe-steps li");
+  const css = getComputedStyle(document.documentElement);
+  const line = css.getPropertyValue("--line").trim(), green = css.getPropertyValue("--green").trim();
+  const tl = gsap.timeline({ defaults: { ease: "power2.out" } });
+  tl.fromTo(".pipeline", { autoAlpha: 0, y: 30 }, { autoAlpha: 1, y: 0, duration: 0.3 })
+    .fromTo(".pipe-rail i", { scaleX: 0 }, { scaleX: 1, duration: 1.4, ease: "none" }, 0.2)
+    .fromTo(".pipe-token", { left: "0%" }, { left: "100%", duration: 1.4, ease: "none" }, 0.2);
+  steps.forEach((li, i) => {
+    tl.fromTo(li, { autoAlpha: 0.25 }, { autoAlpha: 1, duration: 0.15 }, 0.2 + i * 0.3)
+      .fromTo(li, { borderColor: line }, { borderColor: green, duration: 0.15 }, 0.3 + i * 0.3)
+      .fromTo(li.querySelector(".pipe-ok"), { scale: 0 }, { scale: 1, duration: 0.15, ease: "back.out(3)" }, 0.3 + i * 0.3);
+  });
+  tl.fromTo(".pipe-block", { autoAlpha: 0, y: 10 }, { autoAlpha: 1, y: 0, duration: 0.3 }, 0.9);
+  return tl;
+}
 
 // ---------- Maquette 3D du réseau ----------
 // Les étiquettes sont dessinées en canvas : on attend la police avant de construire la scène.
@@ -32,6 +44,9 @@ renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 host.append(renderer.domElement);
+// Le libellé va sur le canvas : sur la fenêtre, role="img" masquerait le bouton Agrandir aux lecteurs d'écran
+renderer.domElement.setAttribute("role", "img");
+renderer.domElement.setAttribute("aria-label", "Maquette 3D du réseau GUARDIA-NET : pare-feu pfSense, commutateurs, serveurs et postes reliés par VLAN");
 
 const scene = new THREE.Scene();
 const camera = new THREE.PerspectiveCamera(32, 1, 0.1, 100);
@@ -157,35 +172,15 @@ const packet = new THREE.Mesh(new THREE.SphereGeometry(0.17, 24, 16),
 packet.castShadow = true;
 scene.add(packet);
 
-// Pipeline DevSecOps, posé derrière le réseau
-const pipe = new THREE.Group();
-pipe.position.set(0, 2.2, -6.5);
-scene.add(pipe);
-const STAGES = ["commit", "gitleaks", "analyse du code", "image, SBOM", "publication"];
-const rail = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, 10, 8), new THREE.MeshStandardMaterial({ color: C.ink }));
-rail.rotation.z = Math.PI / 2;
-pipe.add(rail);
-const stages = STAGES.map((txt, i) => {
-  const g = new THREE.Group();
-  g.position.x = -5 + i * 2.5;
-  const pill = new THREE.Mesh(new THREE.CapsuleGeometry(0.42, 1.3, 8, 24), new THREE.MeshStandardMaterial({ color: C.panel, roughness: 0.4 }));
-  pill.rotation.z = Math.PI / 2;
-  pill.castShadow = true;
-  const l = label(txt, null, undefined, false);
-  l.position.set(0, 0.85, 0);
-  g.add(pill, l);
-  pipe.add(g);
-  return { g, pill };
-});
-
 // ---------- État piloté par le défilement ----------
-const state = { draw: 0, block: 0, packet: 0, pipe: 0, net: 1, cam: 0 };
+const state = { draw: 0, block: 0, packet: 0, net: 1, cam: 0 };
 const CAMS = [ // position, cible
   [new THREE.Vector3(0, 10, 12.5), new THREE.Vector3(0, 0, 0.2)],
   [new THREE.Vector3(-3.5, 8.5, 12.5), new THREE.Vector3(-1.8, 1, 1.4)],
-  [new THREE.Vector3(0, 5, 10), new THREE.Vector3(0, 2, -6.5)],
 ];
 const pointer = { x: 0, y: 0 };
+const orbit = { yaw: 0, pitch: 0 }; // rotation choisie à la souris, en plus du plan de caméra
+const UP = new THREE.Vector3(0, 1, 0);
 const camPos = new THREE.Vector3(), camTarget = new THREE.Vector3();
 
 function apply(time = 0) {
@@ -204,22 +199,15 @@ function apply(time = 0) {
     if (!m.isSpriteMaterial && m.transparent !== fading) { m.transparent = fading; m.needsUpdate = true; }
   });
   blockMark.material.opacity = state.block > 0.85 ? state.net : 0;
+  floor.material.opacity = 0.13 * state.net; // les ombres s'effacent avec le réseau
 
-  stages.forEach(({ g, pill }, i) => {
-    const k = gsap.utils.clamp(0, 1, state.pipe * 6 - i);
-    g.visible = k > 0.02;
-    g.scale.setScalar(Math.max(k, 0.0001));
-    pill.material.color.copy(state.pipe > (i + 1.2) / 6 ? C.green : C.panel);
-  });
-  pipe.visible = state.pipe > 0.01;
-  rail.scale.y = Math.max(state.pipe, 0.0001);
-
-  // Caméra : interpolation entre les trois plans, plus un léger suivi du pointeur
-  const i = Math.min(Math.floor(state.cam), 1), t = state.cam - i;
-  camPos.lerpVectors(CAMS[i][0], CAMS[i + 1][0], t);
-  camTarget.lerpVectors(CAMS[i][1], CAMS[i + 1][1], t);
+  // Caméra : interpolation entre les deux plans, plus un léger suivi du pointeur
+  camPos.lerpVectors(CAMS[0][0], CAMS[1][0], state.cam);
+  camTarget.lerpVectors(CAMS[0][1], CAMS[1][1], state.cam);
   const portrait = Math.max(1, 1.25 / camera.aspect); // recule sur écran étroit
-  camPos.sub(camTarget).multiplyScalar(portrait).add(camTarget);
+  camPos.sub(camTarget).multiplyScalar(portrait).applyAxisAngle(UP, orbit.yaw);
+  camPos.y = Math.max(1.5, camPos.y + orbit.pitch * 8);
+  camPos.add(camTarget);
   if (camera.aspect < 1) camPos.y *= 1.5; // vue plus plongeante en portrait : le réseau occupe la hauteur
   camPos.x += pointer.x * 0.8 + Math.sin(time * 0.00025) * 0.3;
   camPos.y += pointer.y * 0.5;
@@ -237,9 +225,17 @@ function resize() {
 }
 new ResizeObserver(resize).observe(host);
 
+expandable(host);
+
+onDrag(host, (dx, dy) => {
+  orbit.yaw -= dx * 0.006;
+  orbit.pitch = gsap.utils.clamp(-0.6, 0.4, orbit.pitch + dy * 0.004);
+  if (!ANIMATED) apply();
+});
+
 if (!ANIMATED) {
   // Version statique : la scène complète, figée sur la vue d'ensemble
-  Object.assign(state, { draw: 1, block: 1, packet: 0.62, pipe: 1 });
+  Object.assign(state, { draw: 1, block: 1, packet: 0.62 });
   apply();
 } else {
   gsap.registerPlugin(ScrollTrigger);
@@ -250,7 +246,10 @@ if (!ANIMATED) {
     defaults: { ease: "power2.inOut" },
     scrollTrigger: { trigger: ".intro", start: "top top", end: "+=350%", pin: true, scrub: 0.7 },
   });
-  tl.to(".hint", { autoAlpha: 0, duration: 0.2 })
+  // Le nom reste affiché mais se réduit dès le début du défilement, la fenêtre 3D prend la place libérée
+  tl.to(".name", { fontSize: "1.5rem", duration: 0.4 }, 0)
+    .to(".role", { autoAlpha: 0, height: 0, marginTop: 0, duration: 0.4 }, 0)
+    .to(".hint", { autoAlpha: 0, duration: 0.2 }, 0)
     .to(state, { draw: 1, duration: 1.4 }, 0.2)
     .to(claims[0], { autoAlpha: 1, y: 0, duration: 0.5 }, 0.6)
     .to(claims[0], { autoAlpha: 0, y: -30, duration: 0.4 }, 2)
@@ -259,8 +258,8 @@ if (!ANIMATED) {
     .to(state, { packet: 1, duration: 1.4, ease: "none" }, 2.3)
     .to(claims[1], { autoAlpha: 1, y: 0, duration: 0.5 }, 2.4)
     .to(claims[1], { autoAlpha: 0, y: -30, duration: 0.4 }, 4)
-    .to(state, { cam: 2, net: 0.06, duration: 1 }, 4)
-    .to(state, { pipe: 1, duration: 1.4, ease: "none" }, 4.3)
+    .to(state, { cam: 0, net: 0.08, duration: 1 }, 4)
+    .add(pipelineTimeline(), 4.3)
     .to(claims[2], { autoAlpha: 1, y: 0, duration: 0.5 }, 4.4)
     .to({}, { duration: 0.6 }); // temps de lecture avant de libérer la section
 

@@ -69,36 +69,49 @@ section h2, .projets-page h1 { font-size: clamp(2.4rem, 6vw, 5rem); font-variati
   white-space: nowrap;
 }
 .role { margin: .6rem 0 0; color: var(--muted); max-width: 40ch; font-size: clamp(1rem, 1.6vw, 1.25rem); }
+/* Fenêtre arrondie de la maquette 3D */
+.window { position: relative; background: var(--panel); border: 1px solid var(--line); border-radius: 16px; overflow: hidden; }
+.window:fullscreen { border-radius: 0; border: 0; }
 .scene canvas { display: block; width: 100%; height: 100%; }
+.scene-expand {
+  position: absolute; top: .8rem; right: .8rem; z-index: 1;
+  font: inherit; font-weight: 600; font-size: .9rem; cursor: pointer;
+  background: var(--panel); color: var(--ink); border: 1px solid var(--line); border-radius: 8px; padding: .35rem .8rem;
+}
+.scene-expand:hover { border-color: var(--ink); }
 .claims { font-size: clamp(1.2rem, 2.4vw, 1.9rem); line-height: 1.25; font-weight: 550; }
 .claim { margin: 0; max-width: 34ch; }
 .hint { position: absolute; right: var(--pad); bottom: 2rem; margin: 0; color: var(--muted); font-size: .9rem; }
 
-/* Version animée : section plein écran, la scène 3D occupe tout le fond */
-html:not(.static) .intro { height: 100vh; height: 100svh; overflow: hidden; }
+/* Version animée : section plein écran, le nom en haut puis la fenêtre 3D qui remplit le reste */
+html:not(.static) .intro { height: 100vh; height: 100svh; overflow: hidden; display: flex; flex-direction: column; padding-bottom: 1.25rem; }
 html:not(.static) .intro-head { position: relative; z-index: 1; pointer-events: none; }
-html:not(.static) .scene { position: absolute; inset: 0; }
-html:not(.static) .claims { position: absolute; left: var(--pad); right: var(--pad); bottom: 2.5rem; min-height: 5em; }
-html:not(.static) .claim { position: absolute; bottom: 0; }
+html:not(.static) .role { overflow: hidden; }
+html:not(.static) .scene { position: relative; flex: 1; min-height: 0; margin-top: 1rem; }
+html:not(.static) .claims { position: absolute; left: calc(var(--pad) + 1rem); right: calc(var(--pad) + 1rem); bottom: 2.75rem; min-height: 5em; pointer-events: none; }
+html:not(.static) .claim { position: absolute; bottom: 0; background: rgb(140 150 163 / .25); border-radius: 12px; padding: .7rem 1rem; }
+html:not(.static) .hint { right: calc(var(--pad) + 1rem); bottom: 2.25rem; }
 
 /* Version statique : présentation, maquette figée, trois affirmations côte à côte */
-.static .scene { height: clamp(320px, 62vh, 680px); margin: 1rem calc(var(--pad) * -1) 0; }
+.static .scene { height: clamp(320px, 62vh, 680px); margin: 1.5rem 0 0; }
 .static .claims { display: grid; grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); gap: 1.5rem 2.5rem; font-size: clamp(1.1rem, 1.8vw, 1.4rem); }
 .static .claim { border-top: 5px solid var(--c); padding-top: .9rem; }
 .static .hint { display: none; }
 
 /* Résumé des projets (accueil) */
 .resume, .skills, .contact { padding: 6rem var(--pad) 0; }
-.resume-list { list-style: none; padding: 0; margin: 2.5rem 0 0; border-top: 1px solid var(--line); }
+/* Cases sans fond, bordure arrondie à la couleur du projet */
+.resume-list { list-style: none; padding: 0; margin: 2.5rem 0 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(14rem, 100%), 1fr)); gap: 1.25rem; }
 .resume-list a {
-  display: grid; grid-template-columns: 13rem 14rem 1fr; gap: .25rem 1.5rem; align-items: baseline;
-  padding: 1.3rem 0 1.3rem 1.1rem; border-bottom: 1px solid var(--line);
-  text-decoration: none; position: relative;
+  display: flex; flex-direction: column; height: 100%; text-decoration: none;
+  border: 2px solid var(--c); border-radius: 16px; padding: 1rem 1.2rem 1.2rem;
+  transition: transform .25s, box-shadow .25s;
 }
-.resume-list a::before { content: ""; position: absolute; left: 0; top: 1.3rem; bottom: 1.3rem; width: 5px; border-radius: 3px; background: var(--c); }
-.resume-list a:hover strong { text-decoration: underline; text-underline-offset: 4px; }
-.resume-list time { color: var(--muted); font-size: .95rem; }
-.resume-list strong { font-size: 1.5rem; font-variation-settings: "wdth" 92; line-height: 1.1; }
+.resume-list a:hover { transform: translateY(-4px); box-shadow: 0 0 0 2px var(--c); }
+.tile-model { height: 170px; margin: 0 -.6rem .6rem; }
+.tile-model canvas { display: block; width: 100%; height: 100%; }
+.resume-list strong { font-size: 1.4rem; font-variation-settings: "wdth" 92; line-height: 1.1; }
+.resume-list span { margin-top: .35rem; color: color-mix(in srgb, var(--c) 65%, var(--ink)); font-weight: 650; font-size: .95rem; }
 .cta {
   display: inline-block; margin-top: 2rem;
   background: var(--ink); color: var(--panel); text-decoration: none; font-weight: 650;
@@ -135,7 +148,7 @@ html:not(.static) .claim { position: absolute; bottom: 0; }
 .btn-main:hover { background: #fff; }
 .contact :focus-visible { outline-color: var(--panel); }
 .contact-mail { margin: 1.2rem 0 0; color: #9AA5B2; font-size: .95rem; overflow-wrap: anywhere; }
-.contact-side h3 { font-size: 1.15rem; line-height: 1.3; margin-bottom: 1rem; }
+.contact-side h3, .avail h3 { font-size: 1.15rem; line-height: 1.3; margin-bottom: 1rem; }
 .domains { list-style: none; padding: 0; margin: 0; }
 .domains li { display: flex; flex-direction: column; gap: .15rem; padding: .9rem 0 .9rem 1.1rem; border-top: 1px solid #2E3B4B; position: relative; }
 .domains li::before { content: ""; position: absolute; left: 0; top: 1.05rem; bottom: 1.05rem; width: 4px; border-radius: 2px; background: var(--c); }
@@ -206,10 +219,74 @@ html:not(.static) .claim { position: absolute; bottom: 0; }
 }
 
 @media (max-width: 899px) {
-  .resume-list a { grid-template-columns: 1fr; }
   .contact { grid-template-columns: 1fr; }
   .bar nav { gap: .4rem 1rem; font-size: .95rem; }
   .static .intro { padding-top: 7rem; }
   .bar-name { display: none; }
   .bar { justify-content: flex-end; }
 }
+
+/* Disponibilités : frise de juin 2027 (colonne 1) à août 2031 (colonne 51), une ligne par période */
+.avail { grid-column: 1 / -1; border-top: 1px solid #2E3B4B; padding-top: 2.5rem; }
+.avail-lead { color: #9AA5B2; margin: .6rem 0 0; max-width: 60ch; }
+.avail-chart { margin-top: 2rem; }
+.avail-years, .avail-rows { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(51, 1fr); }
+.avail-years li { grid-column: var(--s) / var(--e); color: #9AA5B2; font-size: .9rem; font-variant-numeric: tabular-nums; border-left: 1px solid #46566A; padding: 0 0 .6rem .5rem; }
+.avail-rows { row-gap: 1rem; }
+.avail-rows li { grid-column: var(--s) / -1; }
+.avail-rows a { display: block; text-decoration: none; }
+/* la barre garde l'échelle des mois, le texte déborde librement vers la droite */
+.avail-rows a::before {
+  content: ""; display: block; height: 14px; border-radius: 4px; background: var(--c); margin-bottom: .45rem;
+  width: calc((var(--e) - var(--s)) / (52 - var(--s)) * 100%);
+}
+.avail-rows strong { margin-right: .6rem; }
+.avail-rows span { color: #C9D1DA; font-size: .95rem; }
+.avail-rows a:hover strong { text-decoration: underline; text-underline-offset: 4px; }
+@media (max-width: 899px) {
+  .avail-years { display: none; }
+  .avail-rows { grid-template-columns: 1fr; }
+  .avail-rows li { grid-column: auto; }
+  .avail-rows a::before { width: 100%; }
+}
+
+/* Titres de section avec lien vers la page dédiée */
+.section-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: .5rem 2rem; }
+.more { font-weight: 650; text-underline-offset: 4px; }
+.more:hover { color: var(--blue); }
+
+/* Compétences en quatre lignes (accueil), précédées des cubes qui tombent (skills-drop.js) */
+.skills-drop { height: clamp(300px, 32vw, 420px); margin-top: 2rem; touch-action: pan-y; }
+.skills-drop canvas { display: block; width: 100%; height: 100%; }
+.skills-sum { list-style: none; padding: 0; margin: 2.5rem 0 0; border-top: 1px solid var(--line); }
+.skills-sum li { position: relative; padding: 1rem 0 1rem 1.1rem; border-bottom: 1px solid var(--line); color: var(--muted); }
+.skills-sum li::before { content: ""; position: absolute; left: 0; top: 1rem; bottom: 1rem; width: 5px; border-radius: 3px; background: var(--c); }
+.skills-sum strong { display: inline-block; min-width: 15rem; margin-right: 1rem; color: var(--ink); font-size: 1.15rem; }
+
+/* Schéma du pipeline DevSecOps : complet en statique, construit au défilement sinon (home.js) */
+.pipeline { margin: 3rem 0 0; }
+.pipeline figcaption { color: var(--muted); font-weight: 600; margin-bottom: 1rem; }
+.pipe-rail { position: relative; height: 4px; border-radius: 2px; background: var(--line); }
+.pipe-rail i { position: absolute; inset: 0; border-radius: 2px; background: var(--green); transform-origin: left; }
+.pipe-token { position: absolute; top: 50%; left: 100%; width: 16px; height: 16px; border-radius: 50%; background: var(--ink); transform: translate(-50%, -50%); }
+.pipe-steps { list-style: none; padding: 0; margin: 1.25rem 0 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: .9rem; }
+.pipe-steps li { position: relative; background: var(--panel); border: 2px solid var(--green); border-radius: 8px; padding: .9rem; }
+.pipe-steps strong { display: block; font-size: 1.1rem; line-height: 1.2; }
+.pipe-steps small { display: block; margin-top: .3rem; color: var(--muted); font-size: .88rem; line-height: 1.35; }
+.pipe-ok {
+  position: absolute; top: -.7rem; right: -.6rem; width: 1.5rem; height: 1.5rem; border-radius: 50%;
+  display: grid; place-items: center; background: var(--green); color: #fff; font-size: .85rem; font-weight: 750;
+}
+.pipe-block { margin: 1.1rem 0 0; color: var(--red); font-weight: 650; }
+html:not(.static) .pipeline {
+  position: absolute; inset: 7rem calc(var(--pad) + 1.5rem) 9rem; margin: 0;
+  display: flex; flex-direction: column; justify-content: center;
+  visibility: hidden; pointer-events: none;
+}
+@media (max-width: 699px) {
+  .pipe-steps { grid-template-columns: 1fr 1fr; }
+  html:not(.static) .pipe-steps small { display: none; }
+  html:not(.static) .pipe-steps li { padding: .6rem; }
+}
+.drop-hint { position: absolute; left: 1rem; top: .9rem; margin: 0; color: var(--muted); font-size: .9rem; pointer-events: none; }
+.foot .credit { flex-basis: 100%; margin: 0; color: var(--muted); font-weight: 400; font-size: .9rem; max-width: 70ch; }

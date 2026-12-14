@@ -37,3 +37,40 @@ if (systemReduce) {
     document.body.append(note);
   }
 }
+
+// Fenêtre 3D agrandissable (bouton .scene-expand) : plein écran natif, Échap pour sortir
+function expandable(host) {
+  const btn = host.querySelector(".scene-expand");
+  if (!host.requestFullscreen) return btn.remove(); // iPhone : pas d'API plein écran sur un élément
+  btn.addEventListener("click", () => {
+    document.fullscreenElement ? document.exitFullscreen() : host.requestFullscreen();
+  });
+  document.addEventListener("fullscreenchange", () => {
+    btn.textContent = document.fullscreenElement === host ? "Réduire" : "Agrandir";
+  });
+}
+
+// Glisser pour tourner un modèle 3D : fn(dx, dy) reçoit le déplacement en pixels.
+// touch-action: pan-y laisse le défilement vertical au doigt, seul le geste horizontal fait tourner.
+function onDrag(el, fn) {
+  let last = null, moved = 0;
+  el.style.touchAction = "pan-y";
+  el.style.cursor = "grab";
+  el.addEventListener("pointerdown", (e) => {
+    if (e.target.closest("button")) return; // laisse le clic aux boutons posés sur la scène
+    last = e; moved = 0;
+    el.setPointerCapture(e.pointerId);
+    el.style.cursor = "grabbing";
+  });
+  el.addEventListener("pointermove", (e) => {
+    if (!last) return;
+    fn(e.clientX - last.clientX, e.clientY - last.clientY);
+    moved += Math.abs(e.clientX - last.clientX) + Math.abs(e.clientY - last.clientY);
+    last = e;
+  });
+  const end = () => { last = null; el.style.cursor = "grab"; };
+  el.addEventListener("pointerup", end);
+  el.addEventListener("pointercancel", end);
+  // Un glisser dans un lien ne doit pas l'ouvrir ; un simple clic, si.
+  el.addEventListener("click", (e) => { if (moved > 4) { e.preventDefault(); e.stopPropagation(); } }, true);
+}
